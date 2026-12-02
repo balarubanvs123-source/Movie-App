@@ -1,15 +1,17 @@
-import {useState}from 'react';
+import { useEffect, useState } from 'react';
 import MovieCard from '../components/MovieCard';
 
 const API_KEY = import.meta.env.VITE_OMDB_KEY;
 
 function Home(){
 
-const [query, setQuery] = useState('');
+const [query, setQuery] = useState(() => localStorage.getItem('query') ?? '');
 const [movies, setMovies] = useState([]);
 const [loading, setLoading] = useState(false);
 const [error, setError] = useState(null);
-
+useEffect(() => {
+    localStorage.setItem('query', query);
+}, [query]);
 async function handleSearch(e){
     e.preventDefault();
     if(!query.trim()) return;
