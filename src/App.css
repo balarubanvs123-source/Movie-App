@@ -209,3 +209,18 @@ body {
   width: 100%;
   border-radius: 6px;
 }
+
+.movie-card a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.movie-nav,
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}

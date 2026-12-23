@@ -2,62 +2,117 @@ import { useEffect, useState } from 'react';
 import MovieCard from '../components/MovieCard';
 
 const API_KEY = import.meta.env.VITE_OMDB_KEY;
+const RESULTS_PER_PAGE = 10;
+const MAX_PAGE = 100;
 
-function Home(){
+function Home() {
+  const [query, setQuery] = useState(() => localStorage.getItem('query') ?? '');
+  const [search, setSearch] = useState(() => ({ query: query.trim(), type: '', page: 1 }));
+  const [result, setResult] = useState(null);
+  const currentResult = result?.search === search ? result : null;
+  const loading = Boolean(search.query && !currentResult);
+  const totalPages = Math.min(MAX_PAGE, Math.ceil((currentResult?.total ?? 0) / RESULTS_PER_PAGE));
 
-const [query, setQuery] = useState(() => localStorage.getItem('query') ?? '');
-const [movies, setMovies] = useState([]);
-const [loading, setLoading] = useState(false);
-const [error, setError] = useState(null);
-useEffect(() => {
-    localStorage.setItem('query', query);
-}, [query]);
-async function handleSearch(e){
-    e.preventDefault();
-    if(!query.trim()) return;
-    setLoading(true);
-    setError(null);
+  useEffect(() => {
+    if (!search.query) return;
 
- try{
-    const params = new URLSearchParams({ apikey: API_KEY, s: query.trim() });
-    const res = await fetch(`https://www.omdbapi.com/?${params}`);
+    const controller = new AbortController();
+    const params = new URLSearchParams({
+      apikey: API_KEY,
+      s: search.query,
+      page: search.page,
+    });
+    if (search.type) params.set('type', search.type);
 
-    const data = await res.json();
-    if(data.Response === 'True'){
-        setMovies(data.Search);
-    } else {
-        setError(data.Error);
-        setMovies([]);
+    async function loadResults() {
+      try {
+        const response = await fetch(`https://www.omdbapi.com/?${params}`, {
+          signal: controller.signal,
+        });
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+
+        if (data.Response === 'True') {
+          setResult({ search, movies: data.Search, total: Number(data.totalResults) });
+        } else {
+          setResult({ search, error: data.Error ?? 'Could not load search results.' });
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setResult({ search, error: 'An error occurred while fetching data.' });
+        }
+      }
     }
 
-    } catch{
-        setError("An error occurred while fetching data.");}
-        finally{
-            setLoading(false);
-        }
-}
+    loadResults();
+    return () => controller.abort();
+  }, [search]);
 
-return(
- <div>
+  function handleSearch(event) {
+    event.preventDefault();
+    const submittedQuery = query.trim();
+    if (!submittedQuery) return;
 
+    localStorage.setItem('query', submittedQuery);
+    setSearch({ ...search, query: submittedQuery, page: 1 });
+  }
 
-   <h1>Movie Search</h1>
-   <form onSubmit={handleSearch}>
-    <input value={query} onChange={(e) => setQuery(e.target.value)}
-     placeholder="Search for a movie..." />
-    <button type="submit">Search</button>
-   </form>
-   {loading && <p>Loading...</p>}
-    {error && <p style={{color: 'red'}}>{error}</p>}
+  return (
+    <main className="max-w-6xl mx-auto p-6">
+      <h1 className = "text-3xl font-bold mb-6">Movie Search</h1>
 
-    <div className="movie-grid">
-    {movies.map((movie) => (
-           <MovieCard key={movie.imdbID} movie={movie} />
-    ))}
-    </div>
-    </div>
+      <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2">
+        <input
+          aria-label="Search titles"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search for a movie..."
+          className="flex-1 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <label>
+          Type{' '}
+          <select
+            value={search.type}
+            onChange={(event) => setSearch({ ...search, type: event.target.value, page: 1 })}
+          >
+            <option value="">All types</option>
+            <option value="movie">Movies</option>
+            <option value="series">Series</option>
+          </select>
+        </label>
+        <button type="submit"
+        className="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700">Search</button>
+      </form>
+      {loading && <p className="mt-4 text-gray-500" role="status">Loading...</p>}
+      {currentResult?.error && <p className = "mt-4 text-red-600" role="alert">{currentResult.error}</p>}
 
-);
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 mt-6">
+        {currentResult?.movies?.map((movie) => (
+          <MovieCard key={movie.imdbID} movie={movie} />
+        ))}
+      </div>
+
+      {(totalPages > 1 || search.page > 1) && (
+        <nav className="pagination" aria-label="Search results pages">
+          <button
+            type="button"
+            disabled={search.page === 1 || loading}
+            onClick={() => setSearch({ ...search, page: search.page - 1 })}
+          >
+            Previous
+          </button>
+          <span>{totalPages ? `Page ${search.page} of ${totalPages}` : `Page ${search.page}`}</span>
+          <button
+            type="button"
+            disabled={search.page >= totalPages || loading}
+            onClick={() => setSearch({ ...search, page: search.page + 1 })}
+          >
+            Next
+          </button>
+        </nav>
+      )}
+    </main>
+  );
 }
 
 export default Home;
