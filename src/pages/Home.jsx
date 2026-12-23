@@ -83,8 +83,8 @@ function Home() {
         <button type="submit"
         className="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700">Search</button>
       </form>
-      {loading && <p className="mt-4 text-gray-500" role="status">Loading...</p>}
-      {currentResult?.error && <p className = "mt-4 text-red-600" role="alert">{currentResult.error}</p>}
+      {loading && <p className="mt-4 text-gray-400" role="status">Loading...</p>}
+      {currentResult?.error && <p className = "mt-4 text-red-400" role="alert">{currentResult.error}</p>}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 mt-6">
         {currentResult?.movies?.map((movie) => (

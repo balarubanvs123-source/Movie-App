@@ -15,12 +15,12 @@ function MovieCard({ movie }) {
         )}
         <h3 className="font-semibold">{movie.Title}</h3>
       </Link>
-      <p className="text-sm text-gray-500">{movie.Year}</p>
+      <p className="text-sm text-gray-400">{movie.Year}</p>
       <button
         type="button"
         aria-label={`${action}: ${movie.Title}`}
         onClick={() => toggleFavorite(movie)}
-        className ="w-full py-2 border-t text-sm hover:bg-gray-100"
+        className ="w-full py-2 border-t text-sm hover:bg-gray-800"
       >
         {action}
       </button>
