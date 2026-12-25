@@ -1,16 +1,47 @@
-# React + Vite
+# Movie Search App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React app to search movies and save favorites, using the OMDb API.
 
-Currently, two official plugins are available:
+🔗 **Live demo:** https://movie-app-pink-alpha.vercel.app/
+![Movie app screenshot](public/screenshot.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Search movies by title
+- View movie details (plot, cast, rating)
+- Add and remove favorites (saved in localStorage)
+- Loading, error, and "no results" messages
+- Responsive design with Tailwind CSS
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Built with
 
-## Expanding the ESLint configuration
+- React (Vite)
+- React Router
+- Context API
+- Tailwind CSS
+- OMDb API
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run it locally
+
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/balarubanvs123-source/movie-app.git
+   cd movie-app
+   ```
+2. Install packages:
+   ```bash
+   npm install
+   ```
+3. Get a free key at https://www.omdbapi.com/apikey.aspx
+4. Create a `.env` file in the project root:
+5. Start the app:
+   ```bash
+   npm run dev
+   ```
+
+## What I learned
+
+- Fetching data with `useEffect` and `fetch`
+- Sharing state with Context
+- Routing with URL params
+- Deploying with Vercel and environment variables
